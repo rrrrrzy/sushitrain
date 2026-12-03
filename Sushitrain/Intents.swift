@@ -313,8 +313,12 @@ struct SynchronizeUntilCompleteIntent: AppIntent {
 			}
 
 			if consecutiveChecks >= 2 && Date.now < deadline {
-				let paths = try folder.list("", directories: false, recurse: true).asArray()
-				if paths.contains(where: { $0.contains(".sync-conflict-") }) {
+				let paths = try await Task.detached(priority: .utility) {
+					guard let paths = ConflictMonitor.paths(in: folder) else { throw CocoaError(.fileReadUnknown) }
+					return paths
+				}.value
+				if !paths.isEmpty {
+					await appState.updateBadge()
 					return SynchronizeFolderResult(
 						succeeded: false, summary: String(localized: "Conflict files were found. Review them before using this folder."))
 				}

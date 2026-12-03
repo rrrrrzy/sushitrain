@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Compare both saves and decide which to keep yourself. No files are changed here." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请对比两份存档，自行决定保留哪份。此处不会更改任何文件。"
+          }
+        }
+      }
+    },
+    "In-game date" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏内日期"
+          }
+        }
+      }
+    },
+    "Source device" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来源设备"
+          }
+        }
+      }
+    },
+    "Conflict copy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冲突副本"
+          }
+        }
+      }
+    },
+    "Current main save" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前主存档"
+          }
+        }
+      }
+    },
+    "Save conflict — do not start the game yet" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到存档冲突，请先不要启动游戏"
+          }
+        }
+      }
+    },
+    "Sync conflicts: %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步冲突：%lld 个"
+          }
+        }
+      }
+    },
+    "Sync conflicts in %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹 %@ 存在同步冲突"
+          }
+        }
+      }
+    },
+    "%@: %@. Do not start the game yet. Open Synctrain and compare both saves before taking action." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：%2$@。请先不要启动游戏，打开 Synctrain 对比两份存档后再处理。"
+          }
+        }
+      }
+    },
+    "Sync conflict detected" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到存档同步冲突"
+          }
+        }
+      }
+    },
+    "Enter a name for device %@. Leave blank to use its default name." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为设备 %@ 输入备注名。留空则使用默认名称。"
+          }
+        }
+      }
+    },
+    "Last played on" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最后游玩设备"
+          }
+        }
+      }
+    },
     "Save version %@ is newer than the latest iOS App Store version (%@). This save cannot be loaded on iOS until the mobile update is released." : {
       "localizations" : {
         "zh-Hans" : {
@@ -41493,7 +41613,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此设备"
+            "value" : "本机"
           }
         }
       }

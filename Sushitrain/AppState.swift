@@ -211,6 +211,8 @@ struct SyncState: Equatable {
 	private(set) var eventCounter: Int = 0
 	fileprivate(set) var folderScanRevisions: [String: Int] = [:]
 	private(set) var foldersWithExtraFiles: [String] = []
+	private(set) var foldersWithConflicts: [String: [String]] = [:]
+	private var conflictUpdateTask: Task<Void, Never>?
 	private(set) var startupState: AppStartupState = .notStarted
 	// Client.Load holds the core mutex until database loading/migration finishes.
 	// Keep startup callbacks from querying the partially initialized core.
@@ -817,12 +819,37 @@ struct SyncState: Equatable {
 		return peers
 	}
 
+	func updateConflicts() async {
+		if let conflictUpdateTask {
+			await conflictUpdateTask.value
+			return
+		}
+		let task = Task { @MainActor in
+			let folders = await self.folders()
+			let previous = self.foldersWithConflicts
+			let snapshot = await Task.detached(priority: .utility) {
+				var result: [String: [String]] = [:]
+				for folder in folders where folder.isRegularFolder {
+					let paths = (folder.exists() ? ConflictMonitor.paths(in: folder) : nil) ?? previous[folder.folderID, default: []]
+					if !paths.isEmpty { result[folder.folderID] = paths }
+				}
+				return result
+			}.value
+			self.foldersWithConflicts = snapshot
+			await ConflictMonitor.notify(conflicts: snapshot, client: self.client)
+		}
+		conflictUpdateTask = task
+		await task.value
+		conflictUpdateTask = nil
+	}
+
 	func updateBadge() async {
 		guard self.hasLoadedClient else { return }
 		await self.updateExtraneousFiles()
+		await self.updateConflicts()
 		let numExtra = self.foldersWithExtraFiles.count
 		let numLongTimeNoSee = (await getPeersNotSeenForALongTime()).count
-		let numTotal = numExtra + numLongTimeNoSee
+		let numTotal = numExtra + numLongTimeNoSee + self.foldersWithConflicts.count
 
 		#if os(iOS)
 			Self.badgeUpdateQueue.async {
@@ -1168,6 +1195,7 @@ extension SushitrainDelegate: SushitrainClientDelegateProtocol {
 		let appState = self.appState
 		DispatchQueue.main.async {
 			appState.folderScanRevisions[folderID, default: 0] += 1
+			Task { await appState.updateBadge() }
 		}
 	}
 

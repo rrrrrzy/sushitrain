@@ -36,9 +36,20 @@ struct BrowserListView: View {
 		#endif
 	}
 
+	private var conflictPaths: [String] {
+		appState.foldersWithConflicts[folder.folderID, default: []].filter { prefix.isEmpty || $0.hasPrefix(prefix) }
+	}
+
 	private var fileList: some View {
 		List {
 			Section {
+				if !conflictPaths.isEmpty {
+					VStack(alignment: .leading, spacing: 6) {
+						Label("Sync conflicts: \(conflictPaths.count)", systemImage: "exclamationmark.triangle.fill").font(.headline)
+						Text("Save conflict — do not start the game yet")
+						ForEach(conflictPaths, id: \.self) { Text($0).font(.caption).textSelection(.enabled) }
+					}.foregroundStyle(.red)
+				}
 				Button(action: {
 					showStatistics = true
 				}) {

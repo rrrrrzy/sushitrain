@@ -755,8 +755,18 @@ struct StartView: View {
 	}
 
 	@ViewBuilder private func folderIssuesSection() -> some View {
-		if !appState.foldersWithExtraFiles.isEmpty || !foldersWithIssues.isEmpty || !inaccessibleExternalFolders.isEmpty {
+		if !appState.foldersWithConflicts.isEmpty || !appState.foldersWithExtraFiles.isEmpty || !foldersWithIssues.isEmpty
+			|| !inaccessibleExternalFolders.isEmpty
+		{
 			Section("Folders that need your attention") {
+				ForEach(appState.foldersWithConflicts.keys.sorted(), id: \.self) { folderID in
+					if let folder = appState.client.folder(withID: folderID) {
+						NavigationLink(destination: BrowserView(folder: folder, prefix: "", userSettings: appState.userSettings)) {
+							Label("Sync conflicts in \(folder.displayName)", systemImage: "exclamationmark.triangle.fill").foregroundStyle(
+								.red)
+						}
+					}
+				}
 				// External folders that have become inaccessible
 				ForEach(inaccessibleExternalFolders, id: \.folderID) { folder in
 					Button(action: {
