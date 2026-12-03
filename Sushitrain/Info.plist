@@ -6,9 +6,9 @@
 	<string>$(SYNCTRAIN_APP_GROUP)</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>nl.t-shaped.Sushitrain.continued-background-sync</string>
-		<string>nl.t-shaped.Sushitrain.background-sync</string>
-		<string>nl.t-shaped.Sushitrain.short-background-sync</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).continued-background-sync</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).background-sync</string>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).short-background-sync</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>

@@ -2794,6 +2794,16 @@
         }
       }
     },
+    "A remote device disconnected before synchronization completed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步完成前有远程设备断开连接。"
+          }
+        }
+      }
+    },
     "About ignore patterns" : {
       "localizations" : {
         "de" : {
@@ -9476,6 +9486,16 @@
         }
       }
     },
+    "Conflict files were found. Review them before using this folder." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发现冲突文件，请检查并处理后再使用此文件夹。"
+          }
+        }
+      }
+    },
     "Conflicting versions of this file" : {
       "localizations" : {
         "de" : {
@@ -10300,6 +10320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更改同步设置"
+          }
+        }
+      }
+    },
+    "Could not connect to all remote devices before the timeout. Check the server connection." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超时前未能连接所有远程设备，请检查服务器连接。"
           }
         }
       }
@@ -17920,6 +17950,16 @@
         }
       }
     },
+    "Folder synchronization completed. All remote devices are up to date." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹同步已完成，所有远程设备均已同步到最新状态。"
+          }
+        }
+      }
+    },
     "Folder to deselect files in." : {
       "localizations" : {
         "de" : {
@@ -24668,6 +24708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一步"
+          }
+        }
+      }
+    },
+    "No active remote devices are configured for this folder." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件夹未配置可用的远程设备。"
           }
         }
       }
@@ -36398,6 +36448,26 @@
         }
       }
     },
+    "Succeeded" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成功"
+          }
+        }
+      }
+    },
+    "Summary" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摘要"
+          }
+        }
+      }
+    },
     "Support bundle" : {
       "localizations" : {
         "de" : {
@@ -36720,6 +36790,26 @@
         }
       }
     },
+    "Synchronization result" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步结果"
+          }
+        }
+      }
+    },
+    "Synchronization timed out: folder state %@, local items remaining %lld, remote items %lld, bytes %lld, deletions %lld." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步超时：文件夹状态 %@，本地剩余 %lld 项，远程剩余 %lld 项、%lld 字节、%lld 项删除。"
+          }
+        }
+      }
+    },
     "Synchronize" : {
       "localizations" : {
         "de" : {
@@ -36812,6 +36902,26 @@
         }
       }
     },
+    "Synchronize folder until complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步文件夹直至完成"
+          }
+        }
+      }
+    },
+    "Synchronize folder until complete using ${applicationName}" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 ${applicationName} 同步文件夹直至完成"
+          }
+        }
+      }
+    },
     "Synchronize for a while" : {
       "localizations" : {
         "de" : {
@@ -36900,6 +37010,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在后台同步"
+          }
+        }
+      }
+    },
+    "Synchronize until complete" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步直至完成"
           }
         }
       }
@@ -39384,6 +39504,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文件夹未配置为选择性同步。"
+          }
+        }
+      }
+    },
+    "The folder is paused. Resume it before synchronizing." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹已暂停，请先恢复后再同步。"
           }
         }
       }
@@ -42800,6 +42930,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间（秒）"
+          }
+        }
+      }
+    },
+    "Timed out before synchronization could be confirmed." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超时前未能确认同步完成。"
+          }
+        }
+      }
+    },
+    "Timed out waiting for the folder scan to finish." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待文件夹扫描完成超时。"
+          }
+        }
+      }
+    },
+    "Timeout (seconds)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超时时间（秒）"
           }
         }
       }

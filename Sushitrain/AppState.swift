@@ -69,7 +69,7 @@ class SushitrainDelegate: NSObject {
 			.filter { !$0.isEmpty }
 			.map { $0.reduce(Int64(0), +) }
 			.sink { [weak appState] bytes in
-				DispatchQueue.main.async {
+				Task { @MainActor [weak appState] in
 					appState?.appPersistentStatistics.recordStreamedBytes(bytes)
 				}
 			}

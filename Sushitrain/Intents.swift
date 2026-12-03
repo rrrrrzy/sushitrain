@@ -175,6 +175,167 @@ struct SynchronizeIntent: AppIntent {
 	}
 }
 
+struct SynchronizeFolderResult: TransientAppEntity {
+	static let typeDisplayRepresentation: TypeDisplayRepresentation = "Synchronization result"
+
+	@Property(title: "Succeeded")
+	var succeeded: Bool
+
+	@Property(title: "Summary")
+	var summary: String
+
+	init() {
+		self.succeeded = false
+		self.summary = ""
+	}
+
+	init(succeeded: Bool, summary: String) {
+		self.succeeded = succeeded
+		self.summary = summary
+	}
+
+	var displayRepresentation: DisplayRepresentation {
+		DisplayRepresentation(title: "\(summary)")
+	}
+}
+
+struct SynchronizeUntilCompleteIntent: AppIntent {
+	static let title: LocalizedStringResource = "Synchronize folder until complete"
+
+	@Dependency private var appState: AppState
+
+	@Parameter(title: "Folder")
+	var folderEntity: FolderEntity
+
+	@Parameter(title: "Timeout (seconds)", default: 15, controlStyle: .field, inclusiveRange: (3, 25))
+	var timeout: Int
+
+	@MainActor
+	func perform() async throws -> some IntentResult & ReturnsValue<SynchronizeFolderResult> & ProvidesDialog {
+		do {
+			try await appState.waitForAppStarted()
+			await appState.awake()
+			let result = try await synchronizeFolder()
+			await appState.sleep()
+			return .result(value: result, dialog: IntentDialog("\(result.summary)"))
+		}
+		catch {
+			await appState.sleep()
+			throw error
+		}
+	}
+
+	@MainActor
+	private func synchronizeFolder() async throws -> SynchronizeFolderResult {
+		let folder = folderEntity.folder
+		let deadline = Date.now.addingTimeInterval(Double(timeout))
+
+		// Keep every polling delay within the same overall timeout budget.
+		func pause(milliseconds: Int) async throws {
+			try Task.checkCancellation()
+			let remaining = deadline.timeIntervalSinceNow
+			if remaining > 0 {
+				try await Task.sleep(for: .seconds(min(Double(milliseconds) / 1000, remaining)))
+			}
+		}
+
+		if folder.isPaused() {
+			return SynchronizeFolderResult(
+				succeeded: false, summary: String(localized: "The folder is paused. Resume it before synchronizing."))
+		}
+
+		let sharedIDs = Set(folder.sharedWithDeviceIDs()?.asArray() ?? [])
+		let targets = await appState.peers().filter { peer in
+			!peer.isSelf() && !appState.userSettings.userPausedDevices.contains(peer.id) && sharedIDs.contains(peer.id)
+		}
+		if targets.isEmpty {
+			return SynchronizeFolderResult(
+				succeeded: false, summary: String(localized: "No active remote devices are configured for this folder."))
+		}
+
+		while !targets.allSatisfy({ !$0.isPaused() && $0.isConnected() }) {
+			if Date.now >= deadline {
+				return SynchronizeFolderResult(
+					succeeded: false,
+					summary: String(
+						localized: "Could not connect to all remote devices before the timeout. Check the server connection."))
+			}
+			try await pause(milliseconds: 200)
+		}
+
+		let revBefore = appState.folderScanRevisions[folder.folderID, default: 0]
+		try folder.rescan()
+		while appState.folderScanRevisions[folder.folderID, default: 0] <= revBefore {
+			if Date.now >= deadline {
+				return SynchronizeFolderResult(
+					succeeded: false, summary: String(localized: "Timed out waiting for the folder scan to finish."))
+			}
+			try await pause(milliseconds: 200)
+		}
+
+		// Let the peers exchange the newly scanned index before checking completion.
+		try await pause(milliseconds: 400)
+		var consecutiveChecks = 0
+		var remainingSummary = String(localized: "Timed out before synchronization could be confirmed.")
+		while Date.now < deadline {
+			try Task.checkCancellation()
+			let connected = targets.allSatisfy { !$0.isPaused() && $0.isConnected() }
+			var stateErr: NSError? = nil
+			let state = folder.state(&stateErr)
+			if let stateErr { throw stateErr }
+			let localNeeded = try folder.filesNeeded().count()
+			var remoteNeededItems: Int64 = 0
+			var remoteNeededBytes: Int64 = 0
+			var remoteNeededDeletes: Int64 = 0
+			var remoteComplete = true
+			for peer in targets {
+				let comp = try folder.completion(forDevice: peer.id)
+				remoteNeededItems += Int64(comp.needItems)
+				remoteNeededBytes += comp.needBytes
+				remoteNeededDeletes += Int64(comp.needDeletes)
+				if comp.needBytes != 0 || comp.needItems != 0 || comp.needDeletes != 0 || !(comp.completionPct >= 100) {
+					remoteComplete = false
+				}
+			}
+
+			if connected && state == "idle" && localNeeded == 0 && remoteComplete {
+				consecutiveChecks += 1
+			}
+			else {
+				consecutiveChecks = 0
+			}
+			remainingSummary = String(
+				localized:
+					"Synchronization timed out: folder state \(state), local items remaining \(localNeeded), remote items \(remoteNeededItems), bytes \(remoteNeededBytes), deletions \(remoteNeededDeletes)."
+			)
+			if !connected {
+				remainingSummary = String(localized: "A remote device disconnected before synchronization completed.")
+			}
+
+			if consecutiveChecks >= 2 && Date.now < deadline {
+				let paths = try folder.list("", directories: false, recurse: true).asArray()
+				if paths.contains(where: { $0.contains(".sync-conflict-") }) {
+					return SynchronizeFolderResult(
+						succeeded: false, summary: String(localized: "Conflict files were found. Review them before using this folder."))
+				}
+				try Task.checkCancellation()
+				if Date.now >= deadline {
+					return SynchronizeFolderResult(succeeded: false, summary: remainingSummary)
+				}
+				if !targets.allSatisfy({ !$0.isPaused() && $0.isConnected() }) {
+					return SynchronizeFolderResult(
+						succeeded: false, summary: String(localized: "A remote device disconnected before synchronization completed."))
+				}
+				return SynchronizeFolderResult(
+					succeeded: true, summary: String(localized: "Folder synchronization completed. All remote devices are up to date.")
+				)
+			}
+			try await pause(milliseconds: 300)
+		}
+		return SynchronizeFolderResult(succeeded: false, summary: remainingSummary)
+	}
+}
+
 enum FileEntityQueryPredicate {
 	case fileNameContains(String)
 	case folderEquals(FolderEntity)
@@ -996,6 +1157,12 @@ struct AppShortcuts: AppShortcutsProvider {
 				phrases: ["Synchronize ${applicationName} files"],
 				shortTitle: "Synchronize",
 				systemImageName: "bolt.horizontal"
+			),
+			AppShortcut(
+				intent: SynchronizeUntilCompleteIntent(),
+				phrases: ["Synchronize folder until complete using ${applicationName}"],
+				shortTitle: "Synchronize until complete",
+				systemImageName: "checkmark.arrow.trianglehead.2.clockwise"
 			),
 			AppShortcut(
 				intent: RescanIntent(),

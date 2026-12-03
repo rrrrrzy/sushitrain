@@ -24,7 +24,7 @@ struct BackgroundSyncRun: Codable, Equatable {
 	}
 }
 
-enum BackgroundTaskType: String, Codable, Equatable {
+enum BackgroundTaskType: String, Codable, Equatable, CaseIterable {
 	case short = "nl.t-shaped.Sushitrain.short-background-sync"
 	case long = "nl.t-shaped.Sushitrain.background-sync"
 
@@ -32,7 +32,12 @@ enum BackgroundTaskType: String, Codable, Equatable {
 	case continued = "nl.t-shaped.Sushitrain.continued-background-sync"
 
 	var identifier: String {
-		return self.rawValue
+		let prefix = Bundle.main.bundleIdentifier ?? "nl.t-shaped.Sushitrain"
+		switch self {
+		case .short: return "\(prefix).short-background-sync"
+		case .long: return "\(prefix).background-sync"
+		case .continued: return "\(prefix).continued-background-sync"
+		}
 	}
 
 	var localizedTypeName: String {
@@ -358,7 +363,11 @@ enum ContinuedTaskType {
 		}
 
 		private func handleBackgroundSync(task: BGTask) async {
-			guard let taskType = BackgroundTaskType(rawValue: task.identifier) else {
+			guard
+				let taskType = BackgroundTaskType.allCases.first(where: {
+					$0.identifier == task.identifier || $0.rawValue == task.identifier
+				})
+			else {
 				Log.warn("invalid background task type identifier=\(task.identifier)")
 				task.setTaskCompleted(success: false)
 				return
