@@ -36,6 +36,12 @@ struct IgnoresView: View {
 		".Spotlight-V100", ".localized",
 	]
 
+	private static let stardewIgnoreLines = [
+		"(?d).DS_Store", "(?d)Thumbs.db", "(?d)desktop.ini", ".AppleDB", ".AppleDesktop", ".Trashes",
+		".Spotlight-V100", ".localized", ".Trash", "(?d)steam_autocloud.vdf", "/StardewScreenShots",
+		"*EMERGENCY_SAVE*", "*_SVEMERG",
+	]
+
 	var body: some View {
 		List {
 			AboutIgnoresSection()
@@ -102,6 +108,13 @@ struct IgnoresView: View {
 			Section {
 				Button("Set default patterns") {
 					self.ignoreLines = Self.defaultIgnoreLines
+				}
+				#if os(macOS)
+					.buttonStyle(.link)
+				#endif
+
+				Button("Set Stardew Valley patterns") {
+					self.ignoreLines = Self.stardewIgnoreLines
 				}
 				#if os(macOS)
 					.buttonStyle(.link)

@@ -347,6 +347,64 @@ struct SyncState: Equatable {
 		}
 	}
 
+	private func applyStardewPresetServer() {
+		func configuredValue(_ key: String) -> String {
+			let value = (Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "")
+				.trimmingCharacters(in: .whitespacesAndNewlines)
+			return value.contains("$(") ? "" : value
+		}
+
+		let serverID = configuredValue("StardewPresetServerID")
+		let defaults = UserDefaults.standard
+		let appliedServerIDKey = "stardewAppliedPresetServerID"
+		guard !serverID.isEmpty, defaults.string(forKey: appliedServerIDKey) != serverID else { return }
+
+		let addresses = configuredValue("StardewPresetServerAddresses")
+			.components(separatedBy: CharacterSet(charactersIn: ",;"))
+			.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+			.filter { !$0.isEmpty }
+		let serverName = configuredValue("StardewPresetServerName")
+
+		try? client.setGlobalAnnounceEnabled(false)
+		try? client.setLocalAnnounceEnabled(false)
+		try? client.setSTUNEnabled(false)
+		try? client.setRelaysEnabled(false)
+		try? client.setNATEnabled(false)
+		try? client.setAnnounceLANAddresses(false)
+		try? client.setListenAddresses(
+			SushitrainListOfStrings.from(["tcp://0.0.0.0:22000", "quic://0.0.0.0:22000"]))
+
+		// AddPeer replaces existing device configuration, including folder shares.
+		let existingPeerIDs = Set(client.peers()?.asArray() ?? [])
+		if !existingPeerIDs.contains(serverID) {
+			do {
+				try client.addPeer(serverID)
+			}
+			catch {
+				Log.warn("Could not add the preset Stardew Valley server; initialization will be retried on next startup.")
+				return
+			}
+		}
+
+		guard let peer = client.peer(withID: serverID) else {
+			Log.warn("Could not find the preset Stardew Valley server; initialization will be retried on next startup.")
+			return
+		}
+		if !addresses.isEmpty {
+			try? peer.setAddresses(SushitrainListOfStrings.from(addresses))
+		}
+		try? peer.setCompression("always")
+		if !serverName.isEmpty && peer.name().isEmpty {
+			try? peer.setName(serverName)
+		}
+
+		if userSettings.onboardingVersionShown == 0 {
+			userSettings.onboardingVersionShown = Self.currentOnboardingVersion
+			userSettings.appliedOnboardingPrivacyChoicesAt = Date.timeIntervalSinceReferenceDate
+		}
+		defaults.set(serverID, forKey: appliedServerIDKey)
+	}
+
 	@MainActor func start() async {
 		if self.startupState != .notStarted && self.startupState != .onboarding {
 			assertionFailure("cannot start again")
@@ -386,6 +444,7 @@ struct SyncState: Equatable {
 					}
 					Log.info("Client loaded")
 				}.value
+				self.applyStardewPresetServer()
 				self.hasLoadedClient = true
 
 				// Resolve bookmarks

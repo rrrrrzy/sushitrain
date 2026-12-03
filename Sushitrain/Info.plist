@@ -4,6 +4,12 @@
 <dict>
 	<key>StardewDeviceLabels</key>
 	<string>$(STARDEW_DEVICE_LABELS)</string>
+	<key>StardewPresetServerID</key>
+	<string>$(STARDEW_PRESET_SERVER_ID)</string>
+	<key>StardewPresetServerAddresses</key>
+	<string>$(STARDEW_PRESET_SERVER_ADDRESSES)</string>
+	<key>StardewPresetServerName</key>
+	<string>$(STARDEW_PRESET_SERVER_NAME)</string>
 	<key>SynctrainAppGroup</key>
 	<string>$(SYNCTRAIN_APP_GROUP)</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
