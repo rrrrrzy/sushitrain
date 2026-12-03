@@ -668,6 +668,7 @@ struct FolderView: View {
 	@State private var isExternal: Bool? = nil
 	@State private var isPhotoFolder = false
 	@State private var editSharingWith: SushitrainPeer? = nil
+	@State private var stardewFarms: [StardewFarm] = []
 
 	@concurrent func update() async {
 		let possiblePeers = await appState.peers().sorted().filter({ d in !d.isSelf() })
@@ -714,6 +715,7 @@ struct FolderView: View {
 					.formStyle(.grouped)
 				#endif
 			}
+			.stardewFarmsLoader(folder: folder, farms: $stardewFarms)
 			.navigationTitle(folder.displayName)
 			.task {
 				await self.update()
@@ -796,6 +798,10 @@ struct FolderView: View {
 	}
 
 	@ViewBuilder private func generalSection() -> some View {
+		if !stardewFarms.isEmpty {
+			StardewFarmsSection(farms: stardewFarms)
+		}
+
 		if self.isPhotoFolder {
 			PhotoFolderSectionView()
 		}

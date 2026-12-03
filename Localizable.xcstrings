@@ -1,6 +1,192 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Save version %@ is newer than the latest iOS App Store version (%@). This save cannot be loaded on iOS until the mobile update is released." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档版本（%1$@）高于当前 iOS App Store 最新版（%2$@）。在手机版更新上架前，暂时无法在 iOS 上加载此存档。"
+          }
+        }
+      }
+    },
+    "Farms in this folder use different game versions. Make sure the game is updated to the same version on every device." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前文件夹内不同农场的游戏版本不一致，请确认各设备的游戏均已更新至同一版本。"
+          }
+        }
+      }
+    },
+    "Save version has changed to %@. Before playing, make sure this device and Steam on your computer are both updated to %@." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到存档版本已变更为 %1$@。开玩前，请确认本机与电脑 Steam 端均已更新至 %2$@。"
+          }
+        }
+      }
+    },
+    "iOS App Store version %@ is available (current save: %@). If this device is updated and you save on mobile, update Steam before playing on your computer again." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS App Store 已发布 %1$@ 新版（当前存档为 %2$@）。若本机已更新并在手机上保存了游戏，回电脑玩前请同步更新 Steam 端。"
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已知晓"
+          }
+        }
+      }
+    },
+    "Dismiss App Store version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忽略此版本提示"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "Save modified" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档修改时间"
+          }
+        }
+      }
+    },
+    "%lld hr %lld min" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 小时 %2$lld 分钟"
+          }
+        }
+      }
+    },
+    "Time played" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游玩时长"
+          }
+        }
+      }
+    },
+    "Year %lld · %@ %lld" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 年 · %2$@ %3$lld 日"
+          }
+        }
+      }
+    },
+    "Farmer" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农夫"
+          }
+        }
+      }
+    },
+    "Winter" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冬"
+          }
+        }
+      }
+    },
+    "Fall" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秋"
+          }
+        }
+      }
+    },
+    "Summer" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夏"
+          }
+        }
+      }
+    },
+    "Spring" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "春"
+          }
+        }
+      }
+    },
+    "Game version" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏版本"
+          }
+        }
+      }
+    },
+    "Emergency save detected. When opening Stardew Valley on iOS, decline the option to restore interrupted progress to avoid loading an older save." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到紧急存档。在 iOS 上启动星露谷物语时，请勿选择恢复上次中断的进度，以免载入旧存档。"
+          }
+        }
+      }
+    },
+    "Stardew Valley farms" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星露谷农场"
+          }
+        }
+      }
+    },
     "" : {
       "localizations" : {
         "de" : {

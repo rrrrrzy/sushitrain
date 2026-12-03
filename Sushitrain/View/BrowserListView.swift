@@ -20,6 +20,7 @@ struct BrowserListView: View {
 	let viewStyle: BrowserViewStyle
 
 	@State private var showStatistics = false
+	@State private var stardewFarms: [StardewFarm] = []
 
 	var body: some View {
 		#if os(iOS)
@@ -58,6 +59,10 @@ struct BrowserListView: View {
 						Label("This folder has new files", systemImage: "exclamationmark.triangle.fill").foregroundColor(.orange)
 					}
 				}
+			}
+
+			if prefix.isEmpty && !stardewFarms.isEmpty {
+				StardewFarmsSection(farms: stardewFarms)
 			}
 
 			// List subdirectories
@@ -102,6 +107,9 @@ struct BrowserListView: View {
 					.listRowBackground(Color(.systemGroupedBackground))
 				#endif
 		}
+		.stardewFarmsLoader(
+			folder: folder, isEnabled: prefix.isEmpty, directoryCount: subdirectories.count, farms: $stardewFarms
+		)
 		#if os(macOS)
 			.listStyle(.inset(alternatesRowBackgrounds: true))
 		#endif

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F2A700012DE0000000000001 /* StardewFarmsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A700012DE0000000000002 /* StardewFarmsSection.swift */; };
 		6505643D2CA98930009FFFB9 /* GridFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6505643C2CA9892D009FFFB9 /* GridFilesView.swift */; };
 		6505643F2CA98D22009FFFB9 /* ThumbnailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6505643E2CA98D1F009FFFB9 /* ThumbnailView.swift */; };
 		650615872C3B3676002B6EE6 /* BrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650615862C3B3676002B6EE6 /* BrowserView.swift */; };
@@ -114,6 +115,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F2A700012DE0000000000002 /* StardewFarmsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StardewFarmsSection.swift; sourceTree = "<group>"; };
 		6505643C2CA9892D009FFFB9 /* GridFilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridFilesView.swift; sourceTree = "<group>"; };
 		6505643E2CA98D1F009FFFB9 /* ThumbnailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailView.swift; sourceTree = "<group>"; };
 		650615862C3B3676002B6EE6 /* BrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserView.swift; sourceTree = "<group>"; };
@@ -288,6 +290,7 @@
 				65F825EB2CAF1E0600564F57 /* AddressesView.swift */,
 				659010952E3E6276000B767E /* ArchiveView.swift */,
 				6551053B2D7D8F8A00F96814 /* BrowserListView.swift */,
+				F2A700012DE0000000000002 /* StardewFarmsSection.swift */,
 				655105392D7CB0A300F96814 /* BrowserTableView.swift */,
 				650615862C3B3676002B6EE6 /* BrowserView.swift */,
 				654A7E5F2DF59669008DF794 /* BrowserWebView.swift */,
@@ -494,6 +497,7 @@
 				6505643F2CA98D22009FFFB9 /* ThumbnailView.swift in Sources */,
 				65F7EFF72E5F58B8008A64E0 /* SupportView.swift in Sources */,
 				6551053C2D7D8F8E00F96814 /* BrowserListView.swift in Sources */,
+				F2A700012DE0000000000001 /* StardewFarmsSection.swift in Sources */,
 				6550DFE82D6A645300D8DCC9 /* EncryptionView.swift in Sources */,
 				654A7E602DF5966C008DF794 /* BrowserWebView.swift in Sources */,
 				650615872C3B3676002B6EE6 /* BrowserView.swift in Sources */,
