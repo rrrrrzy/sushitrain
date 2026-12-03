@@ -2,240 +2,124 @@
 <img src="./Docs/logo.png" />
 </p>
 
-<p align="center" width="100%">
-<h1 align="center">Sushitrain</h1>
-</p>
+<h1 align="center">Synctrain（星露谷物语跨端存档同步定制版）</h1>
 
-<p align="center" width="100%">
-Securely synchronize files on-demand using Syncthing on iOS and macOS.
-</p>
+本仓库 fork 自 [pixelspark/sushitrain](https://github.com/pixelspark/sushitrain)（App Store 名称：**Synctrain**），在完全不改动 Go 同步内核的前提下，针对 **《星露谷物语》（Stardew Valley）在 iPhone、iPad、Mac、Windows 之间通过自建 Syncthing 服务器同步存档** 的实际痛点，在 Swift 层做了四项实用改造。
 
-[Download on the App Store](https://apps.apple.com/nl/app/synctrain/id6553985316) | [Test beta versions through TestFlight](https://testflight.apple.com/join/2f54I4CM)
+---
 
-Sushitrain brings Syncthing to iOS and macOS. In addition to the very powerful file synchronization features offered by Syncthing, this app has some extra tricks up it
-sleeve:
+## 为什么要改原版？
 
-- **Selective file synchronization**: only keep specific files or subdirectories from a larger folder on your device.
-- **On-demand access to files**: download or stream files that are not available locally from another peer through the Syncthing protocol. This allows access to your files, from your own devices, without setting up a VPN.
-- [**Remote thumbnails**](./Docs/thumbnails.md): the app can generate thumbnails for files on other devices (images or videos). You can even synchronize thumbnails between devices, so previews can be generated on a device that has all the files for use on other devices.
-- **Photo back-up** (automatically export photos from the system album to a folder) as well as [**photo folders**](./Docs/photo-fs.md) (directly synchronize a system photo album as a send-only folder, without exporting).
-- **Tight iOS/macOS integration** to enable background synchronization (to the extent possible), as well as Shortcuts integration and Continuity support.
+用原版 Synctrain 在 iOS 上同步星露谷存档，日常会遇到四个麻烦：
 
-## Building
+1. **原版快捷指令不等同步真正完成**：原版「后台同步」动作最多只跑十来秒，而且不会主动重扫外部目录（iOS 默认不开启文件监听），经常出现手机刚打完一天关闭游戏、存档其实还没传上去，或者换设备开游戏时拉到的还是旧档。
+2. **看不出当前同步下来的是哪天的档**：存档文件夹名叫 `农场名_一串数字`，不进游戏根本不知道里面是第几年几季几日、刚才那台电脑的档到底传过来没有，也容易踩到 PC 先升级游戏版本导致手机打不开存档的坑。
+3. **冲突了不容易第一时间发现**：万一两台设备同时改出了 `*.sync-conflict-*` 文件，埋在子目录里很难察觉，继续往下玩只会越乱越深。
+4. **新设备配置繁琐**：每次在 iPhone 或 iPad 新装客户端，都要手动关公网发现和中继、手填服务器地址、再逐行粘贴十几条忽略规则。
 
-The app consists of a framework in Go and front-end code in Swift.
+---
 
-To build the app, you need a macOS computer with the following:
+## 本分支新增功能
 
-- XCode with the iOS 17.5 or higher SDK installed
-- Developer certificates
-- Go (see [go.mod](./SushitrainCore/go.mod) for the version used)
+### 1. 「同步文件夹直到完成」快捷指令（`SynchronizeUntilCompleteIntent`）
+专为 iOS「快捷指令 → 自动化」新增了一个真正可靠的同步动作：
+- 运行后**先强制触发一次文件夹重新扫描（rescan）**，确保刚睡醒保存的新档立刻进入索引；
+- 随后轮询等待本地状态变为空闲（`idle`）、待下载文件数为 `0`，且在线远端服务器完成度达到 `100%`；
+- 返回明确的布尔值 `Succeeded` 与文字摘要 `Summary`：如果没联网、超时，或者目录里出现了 `*.sync-conflict-*` 冲突文件，直接返回失败并说明原因，方便快捷指令弹窗拦住你。
 
-First, verify the Go framework builds correctly. Open a terminal and do the following:
+### 2. 星露谷农场信息面板（`StardewFarmsSection`）
+当同步目录里包含星露谷农场子目录时，文件夹页面顶部和设置页会自动展示农场卡片（普通非星露谷文件夹不显示任何多余内容）：
+- 只读取每个农场下约几十 KB 的 `SaveGameInfo`（不加载数 MB 的主存档），展示**农场名、农夫名、游戏内日期（第几年 · 季节 · 日期）、游玩时长、存档修改时间**；
+- **最后游玩设备**：读取 Syncthing 索引中的最后修改设备短 ID（即使经过中心服务器中转也保留原始修改端），支持显示 `本机`、编译期预设设备名或点击随时修改备注（如 `Windows`、`Mac`、`iPad`）；
+- **紧急存档提醒**：检测到 iOS 中途退出留下的 `EMERGENCY_SAVE` 或 `*_SVEMERG` 时给出提示，提醒进游戏时别误点「恢复上次中断的进度」以免盖掉新档；
+- **自动版本比对**：后台每天最多查一次苹果公开的 App Store 版本接口（离线自动跳过），取前三位主版本号与存档版本双向比对。不管是电脑 Steam 升了新版而手机版还没上架，还是存档版本刚发生跳变，都会提前给出警告。
 
+### 3. 同步冲突通知与双存档对比（`ConflictMonitor`）
+- 一旦扫描或同步过程中发现 `*.sync-conflict-*` 文件，立即发送 iOS 本地通知（同一未解决冲突不重复轰炸，解决后自动重置）并更新桌面角标；
+- 在首页「需要关注的文件夹」、文件夹顶部和对应农场卡片里同时亮起红字提醒；
+- **只展示对比，绝不替你删文件**：农场卡片内直接并排展示**当前主存档**与**冲突副本**的**游戏内日期、文件修改时间、来源设备**（遇到只有主存档冲突文件时采用流式读取提取日期，不占内存），由你自己核对后决定保留哪一份。
+
+### 4. 编译期服务器预设与一键星露谷忽略规则
+- **首次启动自动配好私有服务器**：如果在编译时传入了可选的服务器参数，新装 App 首次启动会自动关闭全局发现、本地广播、STUN、NAT 和公网中继，自动添加中心服务器（压缩设为 `always`），并跳过首次启动的 5 页引导页。不传参数则保持原版行为。
+- **一键填入忽略规则**：在「要忽略的文件」编辑页新增了 **「设为星露谷物语忽略规则」** 按钮，点一下即可填入适配 Windows / macOS / iOS 的 13 条忽略规则：
+  ```gitignore
+  (?d).DS_Store
+  (?d)Thumbs.db
+  (?d)desktop.ini
+  .AppleDB
+  .AppleDesktop
+  .Trashes
+  .Spotlight-V100
+  .localized
+  .Trash
+  (?d)steam_autocloud.vdf
+  /StardewScreenShots
+  *EMERGENCY_SAVE*
+  *_SVEMERG
+  ```
+
+---
+
+## 推荐的跨端同步用法
+
+- **拓扑结构**：一台 24 小时在线的轻量云服务器跑官方 Syncthing Docker 作为中心节点（开启 Staggered 历史版本和定时备份），Mac、Windows、iPhone、iPad 只连这台中心服务器，关闭 Steam 云存档。
+- **各端同步目录**（注意每台设备都同步**直接包含 `农场名_数字` 子文件夹的那一层**）：
+  - **Windows**：`%APPDATA%\StardewValley\Saves`
+  - **macOS**：`~/.config/StardewValley/Saves`
+  - **iPhone / iPad**：添加外部文件夹，选到 `文件 App → 我的 iPhone（或 iPad）→ Stardew Valley` 根目录，**关闭「选择性同步」**，并在高级设置中应用星露谷忽略规则。
+- **iOS 快捷指令自动化（两条）**：
+  1. **当《星露谷物语》打开时（立即运行）**：执行 `同步文件夹直到完成` → 若 `成功` 为是则弹横幅通知「存档已最新，可以开玩」；否则**显示提醒**弹出返回摘要（没网或有冲突时直接拦在标题画面）。
+  2. **当《星露谷物语》关闭时（立即运行）**：执行 `同步文件夹直到完成` → 若 `成功` 为是则通知「存档已上传」，否则弹窗提醒。
+
+---
+
+## 自行编译说明
+
+### 环境准备
+- macOS + Xcode（带 iOS SDK）+ Apple 开发者签名证书
+- Go（建议通过 Homebrew 安装：`brew install go`）
+
+### 1. 构建 Go 框架
 ```bash
 cd SushitrainCore
 make
 ```
+构建完成后会在 `SushitrainCore/build/` 下生成 `SushitrainCore.xcframework`。
 
-This should not show any errors and lead to a built framework in the `build` directory.
+### 2. 本地签名配置（切勿提交到公开仓库）
+1. 在 `Sushitrain.xcodeproj` 中将 `DEVELOPMENT_TEAM`、`PRODUCT_BUNDLE_IDENTIFIER` 以及 `SYNCTRAIN_APP_GROUP` 改为你自己的开发者团队与标识符；
+2. 从 `Sushitrain/Sushitrain.entitlements` 中移除个人开发者账号无法申请的 `com.apple.developer.device-information.user-assigned-device-name` 权限项。
 
-Note that the Makefile assumes you installed Go through Homebrew in `/opt/homebrew`. Change accordingly if your environment
-is different.
+### 3. 可选编译期注入参数
+`Sushitrain/Info.plist` 预留了四个空占位变量，仓库里不保存任何服务器或设备信息。打包自用时可通过 `xcodebuild` 命令行参数注入（全都不传即退化为原版空白配置）：
 
-When the framework is succesfully built, open XCode and follow the following steps:
+| 构建变量 | 说明 | 示例（占位符） |
+|---|---|---|
+| `STARDEW_PRESET_SERVER_ID` | 中心服务器完整 56 位设备 ID | `XXXXXXX-XXXXXXX-...-XXXXXXX` |
+| `STARDEW_PRESET_SERVER_ADDRESSES` | 中心服务器连接地址（逗号分隔） | `tcp://sync.example.com:22000,quic://sync.example.com:22000` |
+| `STARDEW_PRESET_SERVER_NAME` | 中心服务器显示名称 | `Stardew-Hub` |
+| `STARDEW_DEVICE_LABELS` | 星型拓扑下各端 7 位短 ID 对应的设备名 | `AAAAAAA=Windows,BBBBBBB=Mac,CCCCCCC=iPad,DDDDDDD=iPhone` |
 
-1. Remove the `com.apple.developer.device-information.user-assigned-device-name` entitlement from the project configuration
-   for iOS. This entitlement allows the app to set the Syncthing device name to match the device's actual hostname. The
-   entitlement can only be obtained from Apple and for distributed apps only. Without the entitlement, the app will receive
-   `localhost` from iOS as host name and will set that as peer name upon first startup. You can of course change the device
-   name from the settings screen or in the configuration.
-2. Set up signing (change the 'team ID' in the project settings you a team or developer ID you have access to, then let
-   XCode autoamtically provision certificates for you). You may have to change the bundle ID to something else.
-3. Finally, pressing Cmd-B should be all that is needed to build the app.
-
-Note that XCode will, by default, invoke the aforementioned Makefile for the Go framework as part of the build process. In
-development it may be easier to build the framework by hand to be able to easily see any compiler output (a subsequent make
-invocation from XCode should be rather quick if nothing changed since the manual invocation).
-
-## Debugging
-
-### Logging
-
-By default, the minimum log level for messages sent to stdout is 'WARN'. When logging to file is enabled, the minimum level
-is 'INFO'. For debugging, you can use the environment variable `SUSHITRAIN_MIN_LOG_LEVEL` to override the minimum log level,
-by setting it to either `DEBUG`, `INFO`, `WARN` or `ERROR`. In XCode you can set this through 'Edit scheme'.
-
-## Formatting
-
+命令行编译示例：
 ```bash
-brew install swift-format
-swift format lint -r .
-swift format -r -i .
+xcodebuild -project Sushitrain.xcodeproj \
+  -scheme Synctrain \
+  -configuration Release \
+  -destination "generic/platform=iOS" \
+  STARDEW_PRESET_SERVER_ID="XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX" \
+  STARDEW_PRESET_SERVER_ADDRESSES="tcp://sync.example.com:22000,quic://sync.example.com:22000" \
+  STARDEW_PRESET_SERVER_NAME="Stardew-Hub" \
+  STARDEW_DEVICE_LABELS="AAAAAAA=Windows,BBBBBBB=Mac,CCCCCCC=iPad,DDDDDDD=iPhone" \
+  -allowProvisioningUpdates build
 ```
 
-## Translations
+---
 
-To translate using ChatGPT, use the [localize.mjs](./localize.mjs) script as follows:
+## License & Upstream Attribution
 
-```bash
-OPENAI_KEY=sk-xxxx node ./localize.mjs
-```
+本仓库二次开发新增代码同样遵循 **Mozilla Public License 2.0 (MPL-2.0)** 开源许可。感谢原作者 Tommy van der Vorst 开发并开源了优秀的 Sushitrain / Synctrain，以下保留原项目的完整版权与商标声明：
 
-The script will invoke ChatGPT for strings for which one or more translations are missing. Edit the script to set the supported
-locales. After running the script, open the `Localizable.xcstrings` file in XCode and save once to maintain the XCode-specific
-JSON formatting and not pollute the commit diff with whitespace changes.
-
-## Updating Syncthing core
-
-To select a specific version:
-
-1. Update the version number in [go.mod](./go.mod)
-2. Run `go get -u ./...` in the `SushitrainCore` directory
-3. Run `go mod tidy`
-4. Update version number in [sushitrain.go](./SushitrainCore/src/sushitrain.go)
-
-To use the `main` branch, run `go get -u github.com/syncthing/syncthing@main` in the `SushitrainCore` directory.
-
-### Using a local version of Syncthing
-
-Edit `go.mod`:
-
-```
-replace github.com/syncthing/syncthing => /local/path/to/syncthing
-```
-
-Then, run `go mod tidy`.
-
-## Architecture
-
-The Sushitrain app is written in Swift and uses SwiftUI. It embeds a framework called SushitrainCore, which is written
-in Go. This framework embeds the Syncthing code and provides an interface that is usable from the Swift side.
-
-The Go and Swift sides are bridged by a tool/framework called 'gomobile'. This tool generated bindings for Go code to be
-called from Objective-C (and hence from Swift). Gomobile does not support all Go types, however - in particular, slices
-(arrays) and therefore almost all of the more complicated data types in Syncthing are not supported. The SushitrainCore
-framework papers over this by only exposing the bits necessary for the app to work. To expose arrays, we use a very simple
-'list of strings' type that the Swift side can use to iterate items (typically devices or folders).
-
-The primary interface on the Go side is the 'Client' struct. The Swift side constructs one instance of this struct and sets
-a Swift class as a delegate, so it can receive events. These events update state on the Swift side, which then leads to
-the SwiftUI based UI to be updated automatically. Note that this state may only be changed from the main thread. Therefore
-care must be taken to defer work to the main thread upon receiving callbacks from the Go side. Calling the Go side from
-Swift typically also happens on the main thread (i.e. in response to a UI action), but this is not typically a requirement,
-as most mutating operations are guarded by mutexes in Syncthing (e.g. the mechanism to change and save the configuration,
-which is used for a lot of functionality in the app).
-
-Technically the app runs a full-blown Syncthing node in-process. This means it supports all the synchronization features
-of Syncthing, as well as features around e.g. discovery, ignore files, et cetera. Not all features are exposed, however, for
-ease of use and/or because they do not make sense on iOS.
-
-## Features
-
-As Sushitrain is intended to be used on a mobile device, it provides several affordances that regular Syncthing clients
-typically do not. The most important features are (1) on-demand download and (2) selective synchronisation.
-
-### Selective synchronisation
-
-Typically, mobile devices are constrained in the amount of storage they have. While modern devices are capable enough for
-synchronising larger folders using Syncthing, it is often undesirable. Current clients do not offer any other way to access
-files through Syncthing without synchronising first.
-
-One solution is _selective synchronisation_. This feature allows the user to select a subset of files and directories in the folder
-that should be synchronised. In Sushitrain, this is implemented using the existing 'ignore' capabilities in Syncthing. When
-a folder is set into 'selective' mode, an `.stignore` file will be created with a single pattern: `*`. This causes all files
-to be ignored for synchronisation. At this point, the folder global index will still be synchronized like normal, but the
-client will not 'pull' files from other peers, nor will it 'push' any new files or changes to files. Because the global
-index is available and the client does have the ability to pull files, it can still download files 'on demand' (see below).
-
-When a user selects a file to sync to the device, an exception pattern is added to the `.stignore` file before the catch-
-all `*` pattern, e.g.:
-
-```
-!/some/file/I/want.txt
-*
-```
-
-This will cause the file to be synchronised (depending on the mode of the folder, changes made locally will also be pushed,
-and deleting the file is propagated as well).
-
-There are a few issues with this:
-
-- When the file is renamed locally, Syncthing handles this as a removal and creation of a new file. The removal is pushed
-  to other nodes (if the folder is 'send receive'), the new file will be ignored because of the `*` pattern. For this reason,
-  the app checks for files that exist in the local directory, but are not 'selected', and offers the user a choice to either
-  'select' the file and synchronize it, or delete it locally. Files that exist locally but aren't 'selected' are termed 'extraneous files'.
-- When a new file is created locally that has the same name of a file that also exists in the global index, but is not selected,
-  the file is not synced until it is 'selected', at which point it might overwrite the existing global file. This situation
-  is also handled by providing the user a choice.
-- When a file is renamed remotely, it is also a removal and creation. The removal is processed by the client (the selected
-  file will disappear), the new file will not appear until 'selected'.
-
-Sushitrain also supports 'selecting' directories. In this case, a pattern is added to `.stignore` that matches any (current
-and future) file in the folder:
-
-```
-!/some/folder
-*
-```
-
-Current and future files in the folder will be synced and considered 'implicitly selected'.
-
-Synctrain enables selective synchronisation features in the UI when the `.stignore` file conforms to the following rules:
-
-* The last pattern in the file is `*`
-* The file starts with zero or more patterns that start with `(?d)` and that do not contain `/` or `**` (these allow for 
-  global ignores of certain files like `.DS_Store` when synchronizing subdirectories)
-* The file otherwise contains only patterns that start with `!/` and that do not contain `*`. These indicate paths to be 'selected' (un-ignored)
-* Empty lines are allowed
-
-### On-demand downloads
-
-In Sushitrain, files can be accessed on demand. The user can select a file to view, and it will be downloaded from one of
-the peers that has the necessary blocks available. The file is selected from the 'global index' (i.e. the set of files that
-all nodes participating in a folder synchronisation agree on). Sushitrain always syncs the global index, even when selective
-synchronisation is enabled. File downloads use the same mechanism as regular 'pulling' during synchronisation.
-
-To enable streaming playback of media files, Sushitrain runs an HTTP server on localhost on a random port. When a user selects
-a video file for streaming, it will point the media player to a special URL (`/file?folder=X&path=Y&signature=Z`) that supports
-HTTP range requests. Range requests will cause only the blocks necessary to fulfill the request to be fetched from the Syncthing
-remote peer.
-
-### Custom configurations
-
-By default, the app will create a device identity and default configuration on first launch, and store it in the
-'Library/Application Support'-directory. Synced folders will end up in the `Documents` directory, where they will be visible from
-the iOS 'Files' app.
-
-A custom configuration can be loaded by placing `config.xml` in the `Documents` folder and restarting the app. This will
-show a warning on startup. By placing `cert.pem` and `key.pem` (both) in the `Documents` folder, a custom device identity
-can be loaded as well. This feature is useful for testing the app.
-
-### Thumbnails
-
-See the [documentation on thumbnails](./Docs/thumbnails.md).
-
-## The name
-
-Sushitrain is the code name for this app. Due to the name being unavailable in the App Store, it is not the final name
-of the app.
-
-In Japan, several lower-end sushi restaurants have a system where you order sushi through a tablet, which then is delivered
-to your table by a small train that runs between the kitchen and the tables. This is a very efficient system of ordering
-small bites. Additionally, 'SushiTrain' shares the 'SyncThing' initials.
-
-## Contributing
-
-Pull requests to this repository are welcomed and will be considered. Contributors to this repository agree to license
-their contributions under the license described below (MPLv2). Regardless of the license in effect, you retain the
-copyright to your contribution.
-
-If you have found an issue, please notify us through the TestFlight testing program. If this is not possible, you can use
-the discussions section on this repository. The developers are not obliged to answer any questions or fix any issues -
-remember this is free software. The planning of releases and the roadmap is solely up to the developers. If you have a
-specific need, you may contact the developers to discuss a commercial development project.
-
-## License
+---
 
 Sushitrain, Synctrain are (C) Tommy van der Vorst (tommy@t-shaped.nl), 2024-2026.
 
